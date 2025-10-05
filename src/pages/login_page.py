@@ -25,3 +25,7 @@ class LoginPage(BasePage):
     @allure.step("Переходим на страницу «Восстановить пароль»")
     def go_to_forgot(self):
         self.click(self.FORGOT_LINK)
+
+    @allure.step("Кнопка Войти видима?")
+    def is_submit_button_visible(self) -> bool:
+        return self.is_visible(self.SUBMIT_BUTTON)

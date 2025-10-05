@@ -80,3 +80,15 @@ class FeedPage(BasePage):
     def in_progress_numbers(self) -> list[str]:
         nodes = self.driver.find_elements(*self.IN_PROGRESS_NUMBERS)
         return [n.text.strip().lstrip("#") for n in nodes if n.text.strip()]
+
+    @allure.step("Страница История заказов открыта?")
+    def is_page_feed_title_visible(self):
+        return self.is_visible(self.FEED_TITLE)
+
+    @allure.step("Ждем пока модалка заказа закроется")
+    def wait_till_order_modal_is_closed(self):
+        return self.wait_invisible(self.ORDER_MODAL, timeout=10)
+
+    @allure.step("Модалка заказа открыта?")
+    def is_order_modal_visible(self):
+        return self.is_visible(self.ORDER_MODAL)

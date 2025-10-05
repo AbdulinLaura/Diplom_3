@@ -24,8 +24,6 @@ class ConstructorPage(BasePage):
     FIRST_FILLING_CARD = (By.XPATH, "//h2[normalize-space()='Начинки']/following::ul[contains(@class,"
                                     "'BurgerIngredients_ingredients__list')][1]//a[@draggable='true'][1]")
 
-     # FIRST_ING_COUNTER = (By.XPATH,"((//section[contains(@class,'BurgerIngredients')]//a[@draggable='true' and contains(@href,/ingredient/')])[1]//div[contains(@class,'counter')]/p)")
-
     REL_COUNTER = (By.XPATH, ".//div[contains(@class,'counter')]/p")
 
 
@@ -58,6 +56,10 @@ class ConstructorPage(BasePage):
     def go_feed(self):
         self.click(self.FEED_LINK)
 
+    @allure.step("Нажимаем на раздел с булками")
+    def click_on_tab_buns(self):
+        self.click(self.TAB_BUNS)
+
     @allure.step("Открываем модалку первого ингредиента")
     def open_first_bun_modal(self):
         self.click(self.FIRST_BUN_CARD)
@@ -67,14 +69,17 @@ class ConstructorPage(BasePage):
     def close_modal(self):
         self.click(self.MODAL_CLOSE_BUTTON)
 
-    def get_counter(self, card_locator) -> int:
-        text = self.find(card_locator).find_element(*self.REL_COUNTER).text
+    @allure.step("Получаем числовое значение каунтера на первой булке")
+    def get_first_bun_counter(self) -> int:
+        text = self._get_counter(self.FIRST_BUN_CARD)
         return int(text)
 
+    @allure.step("Выбираем и перетаскиваем первую из списка булочку в конструктор")
     def drag_first_bun(self):
         self.click(self.TAB_BUNS)
         self.drag_and_drop(self.FIRST_BUN_CARD, self.CONSTRUCTOR_DROP)
 
+    @allure.step("Выбираем и перетаскиваем первый из списка соус в конструктор")
     def drag_first_filling(self):
         self.click(self.TAB_FILLINGS)
         self.scroll_to(self.FIRST_FILLING_CARD)
@@ -83,9 +88,22 @@ class ConstructorPage(BasePage):
     @allure.step("Оформляем заказ и возвращаем номер")
     def place_order_get_number(self) -> int:
         self.click(self.ORDER_BUTTON)
-        WebDriverWait(self.driver, 40).until(
-            lambda d: (txt := self.driver.find_element(*self.ORDER_NUMBER).text)
-                      and "".join(ch for ch in txt if ch.isdigit()) not in ("", "9999")
-        )
+        self.wait_till_numbers_changes(self.ORDER_NUMBER)
         num_text = self.get_text(self.ORDER_NUMBER)
         return int(num_text)
+
+    @allure.step("Ждем пока модалка ингредиента закроется")
+    def wait_till_ingredient_modal_is_closed(self):
+        return self.wait_invisible(self.INGREDIENT_DETAILS_TITLE, timeout=10)
+
+    @allure.step("Страница конструктор открыта?")
+    def is_page_constructor_visible(self):
+        return self.is_visible(self.CONSTRUCTOR_HERO)
+
+    @allure.step("Модалка ингридиента открыта?")
+    def is_ingredient_modal_visible(self):
+        return self.is_visible(self.INGREDIENT_DETAILS_TITLE)
+
+    def _get_counter(self, card_locator) -> int:
+        text = self.find(card_locator).find_element(*self.REL_COUNTER).text
+        return int(text)

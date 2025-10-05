@@ -4,6 +4,7 @@ import pytest
 from src.pages.login_page import LoginPage
 from src.pages.forgot_password_page import ForgotPasswordPage
 from src.pages.reset_password_page import ResetPasswordPage
+from src.test_data import TEST_USER_EMAIL
 
 
 @allure.suite("UI")
@@ -23,7 +24,7 @@ class TestPasswordRecovery:
     def test_submit_email_on_forgot(self, driver):
         forgot = ForgotPasswordPage(driver)
         forgot.open()
-        forgot.submit("test@example.com")
+        forgot.submit(TEST_USER_EMAIL)
         # страница осталась открыта (форма отправлена)
         assert forgot.is_opened() is True
 
@@ -33,7 +34,7 @@ class TestPasswordRecovery:
         # сначала открывает страницу /forgot
         forgot = ForgotPasswordPage(driver)
         forgot.open()
-        forgot.submit("test@example.com")
+        forgot.submit(TEST_USER_EMAIL)
         page = ResetPasswordPage(driver)
         assert page.toggle_sets_focus() is True
         assert page.is_opened() is True
@@ -42,7 +43,7 @@ class TestPasswordRecovery:
     def test_toggle_password_type_on_reset(self, driver):
         forgot = ForgotPasswordPage(driver)
         forgot.open()
-        forgot.submit("test@example.com")
+        forgot.submit(TEST_USER_EMAIL)
         page = ResetPasswordPage(driver)
         assert page.toggle_changes_type() is True
         assert page.is_opened() is True

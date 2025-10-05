@@ -14,7 +14,7 @@ class TestProfile:
         login.login()  # берёт email/пароль из test_data
 
         profile = ProfilePage(driver)
-        profile.click(profile.PROFILE_HEADER)  # клик по Личный кабинет в шапке
+        profile.click_profile()  # клик по Личный кабинет в шапке
         assert profile.is_opened() is True
 
     @allure.title("Переход в раздел «История заказов»")
@@ -38,4 +38,4 @@ class TestProfile:
         profile.open()
         profile.logout()  # клик Выход
         # после логаута видна форма входа
-        assert login.is_visible(login.SUBMIT_BUTTON) is True
+        assert login.is_submit_button_visible() is True

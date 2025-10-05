@@ -13,7 +13,7 @@ class TestMainFunctionality:
         page = ConstructorPage(driver)
         page.open()
         page.go_constructor()
-        assert page.is_visible(page.CONSTRUCTOR_HERO) is True
+        assert page.is_page_constructor_visible() is True
 
     @allure.title("Переход по клику на «Лента заказов»")
     def test_go_feed(self, driver):
@@ -21,14 +21,14 @@ class TestMainFunctionality:
         page.open()
         page.go_feed()
         feed = FeedPage(driver)
-        assert feed.is_visible(feed.FEED_TITLE) is True
+        assert feed.is_page_feed_title_visible() is True
 
     @allure.title("Клик по ингредиенту — открывается модалка с деталями")
     def test_open_ingredient_modal(self, driver):
         page = ConstructorPage(driver)
         page.open()
         page.open_first_bun_modal()
-        assert page.is_visible(page.INGREDIENT_DETAILS_TITLE) is True
+        assert page.is_ingredient_modal_visible() is True
 
     @allure.title("Модалка ингредиента закрывается по крестику")
     def test_close_ingredient_modal(self, driver):
@@ -36,7 +36,8 @@ class TestMainFunctionality:
         page.open()
         page.open_first_bun_modal()
         page.close_modal()
-        assert page.wait_invisible(page.INGREDIENT_DETAILS_TITLE, timeout=10) is True
+        page.wait_till_ingredient_modal_is_closed()
+        assert page.is_ingredient_modal_visible() is False
 
     @allure.title("Добавление ингредиента увеличивает счётчик на карточке")
     def test_counter_increases_after_dnd(self, driver):
@@ -44,10 +45,10 @@ class TestMainFunctionality:
         page.open()
 
         # проверим на булке
-        page.click(page.TAB_BUNS)
-        before = page.get_counter(page.FIRST_BUN_CARD)
+        page.click_on_tab_buns()
+        before = page.get_first_bun_counter()
         page.drag_first_bun()
-        after = page.get_counter(page.FIRST_BUN_CARD)
+        after = page.get_first_bun_counter()
         assert after > before
 
     @allure.title("Залогиненный пользователь может оформить заказ")

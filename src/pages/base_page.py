@@ -67,5 +67,16 @@ class BasePage:
         )
         return True
 
+    def wait_till_numbers_changes(self, locator, timeout: int = 40, bad_values: tuple[str, ...] = ("", "9999")):
+        def _ready(_driver):
+            try:
+                txt = self.driver.find_element(*locator).text
+                digits = "".join(ch for ch in txt if ch.isdigit())
+                return digits if (digits not in bad_values) else False
+            except Exception:
+                return False
+
+        WebDriverWait(self.driver, timeout).until(_ready)
+
     def find(self, locator):
         return self.driver.find_element(*locator)

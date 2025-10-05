@@ -1,5 +1,4 @@
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
 
 from src.pages.feed_page import FeedPage
 from src.pages.login_page import LoginPage
@@ -28,14 +27,14 @@ class TestOrdersFeed:
         # 2) открываем ленту и ждём, что там есть хотя бы одна карточка
         feed = FeedPage(driver)
         feed.open()
-        WebDriverWait(driver, 20).until(lambda d: len(feed.feed_numbers()) > 0)
 
         # 3) открываем любую карточку (первую) и проверяем модалку
         feed.open_first_order_modal()
         assert feed.modal_open() is True
         assert feed.modal_order_number().isdigit()
         feed.close_modal()
-        assert feed.wait_invisible(feed.ORDER_MODAL, timeout=10) is True
+        feed.wait_till_order_modal_is_closed()
+        assert feed.is_order_modal_visible() is False
 
     @allure.title("Заказ из «История заказов» отображается в «Ленте заказов» (проверяем свежий)")
     def test_user_history_order_appears_in_feed(self, driver):
@@ -55,14 +54,13 @@ class TestOrdersFeed:
         # проверяем, что номер появился в ленте
         feed = FeedPage(driver)
         feed.open()
-        WebDriverWait(driver, 25).until(lambda d: str(order_str) in feed.feed_numbers())
         assert str(order_str) in feed.feed_numbers()
 
         # проверяем, что номер появился в Истории заказов
         profile = ProfilePage(driver)
         profile.open()
         profile.go_history()
-        WebDriverWait(driver, 25).until(lambda d: str(order_str) in profile.history_numbers())
+        profile.wait_till_loading_disapears()
         assert str(order_str) in profile.history_numbers()
 
     @allure.title("После нового заказа счётчик «Выполнено за всё время» увеличивается")
@@ -85,8 +83,6 @@ class TestOrdersFeed:
 
         # проверяем рост счётчиков
         feed.open()
-        WebDriverWait(driver, 25).until(lambda d: feed.total_done() > total_before)
-        WebDriverWait(driver, 25).until(lambda d: feed.today_done() > today_before)
         assert feed.total_done() > total_before
         assert feed.today_done() > today_before
 
@@ -111,7 +107,6 @@ class TestOrdersFeed:
 
         # возвращаемся в ленту и ждём увеличения счётчика
         feed.open()
-        WebDriverWait(driver, 25).until(lambda d: feed.today_done() > today_before)
         assert feed.today_done() > today_before
 
     @allure.title("После оформления заказа его номер появляется в блоке «В работе»")
@@ -130,7 +125,6 @@ class TestOrdersFeed:
 
         feed = FeedPage(driver)
         feed.open()
-        WebDriverWait(driver, 25).until(lambda d: str(order_no_str) in feed.in_progress_numbers())
         assert str(order_no_str) in feed.in_progress_numbers()
 
         # Хочу обсудить, почему для диплома предлагается платформа, которая работает нестабильно. Понимаю, что и в боевых проектах бывают недочёты, но количество критических ошибок в ключевых сценариях здесь слишком велико.

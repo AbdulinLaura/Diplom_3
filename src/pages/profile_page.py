@@ -7,6 +7,7 @@ from src.test_data import BASE_URL
 class ProfilePage(BasePage):
     PROFILE_HEADER = (
         By.XPATH, "//p[normalize-space()='Личный Кабинет']")
+    LOADING_SPAN = (By.XPATH, "//div[normalize-space()='Загрузка...']")
     ORDERS_HISTORY_LINK = (By.XPATH, "//a[@href='/account/order-history']")
     LOGOUT_BUTTON = (By.XPATH, "//button[normalize-space()='Выход']")
 
@@ -16,6 +17,10 @@ class ProfilePage(BasePage):
     @allure.step("Открываем «Личный кабинет»")
     def open(self):
         self.open_url(f"{BASE_URL}/account")
+
+    @allure.step("Открываем «Личный кабинет» через клик")
+    def click_profile(self):
+        return self.click(self.PROFILE_HEADER)
 
     @allure.step("Профиль открыт?")
     def is_opened(self) -> bool:
@@ -33,3 +38,7 @@ class ProfilePage(BasePage):
     def history_numbers(self) -> list[str]:
         nodes = self.driver.find_elements(*self.HISTORY_ORDER_NUMBERS)
         return [n.text.strip().lstrip("#") for n in nodes if n.text.strip()]
+
+    @allure.step("Ждем пока надпись Загрузка исчезнет")
+    def wait_till_loading_disapears(self):
+        self.wait_invisible(locator=self.LOADING_SPAN, timeout=10)
